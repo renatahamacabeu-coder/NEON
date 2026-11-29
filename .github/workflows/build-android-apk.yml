@@ -52,6 +52,15 @@ jobs:
           cd "$PROJECT_DIR"
           npx expo prebuild --platform android --non-interactive
 
+      - name: Fix Kotlin version
+        run: |
+          cd "$PROJECT_DIR/android"
+          find . -type f \( -name '*.gradle' -o -name '*.gradle.kts' -o -name '*.properties' \) -exec sed -i 's/1\.9\.24/1.9.25/g' {} +
+          if grep -RIn --include='*.gradle' --include='*.gradle.kts' --include='*.properties' '1.9.24' .; then
+            echo "Kotlin version was not fully updated"
+            exit 1
+          fi
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR/android"
@@ -65,4 +74,3 @@ jobs:
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-          
